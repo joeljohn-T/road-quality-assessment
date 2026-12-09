@@ -1,5 +1,6 @@
-# Overpass API response cache (regenerable)
+# Overpass API response caches (regenerable; cache/ is an old, stale run)
 cache/
+cache_osm/
 
 # Duplicate copies / archives of model weights (canonical copies are best.pt and resnet50_severity.pth at repo root)
 *.tar.gz
@@ -12,3 +13,4 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/

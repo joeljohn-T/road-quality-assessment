@@ -1,12 +1,15 @@
 """
-script5A_fuzzy_ahp.py
+script5A_ahp.py
 Tier 3 — Phase 5 Task 2
-Purpose: Fuzzy AHP priority scoring for all 172 Road Decay Zones.
+Purpose: AHP priority scoring for all 172 Road Decay Zones.
          Computes and validates CR < 0.10.
          Runs sensitivity analysis (±10%, ±20% weight variation).
          Outputs Table 5 (Spearman ρ values).
 
-Architecture constants (DO NOT CHANGE):
+Method:  Classic (crisp) Saaty AHP on a 3x3 pairwise comparison matrix.
+         No fuzzy numbers are used.
+
+Architecture constants (DO NOT CHANGE, defined in common.py):
     w1 = 0.571 (Severity)
     w2 = 0.286 (Traffic Density)
     w3 = 0.143 (Sensor Confidence)
@@ -18,49 +21,18 @@ Outputs: phase5A_zones_scored.csv
          table5_sensitivity_analysis.csv
 """
 
-import pandas as pd
 import numpy as np
+import pandas as pd
 from scipy.stats import spearmanr
 
-# ── Architecture constants ────────────────────────────────────────────────────
-W1 = 0.571
-W2 = 0.286
-W3 = 0.143
-
-PAIRWISE = np.array([
-    [1,    2,    4   ],
-    [1/2,  1,    2   ],
-    [1/4,  1/2,  1   ]
-], dtype=float)
-
-SAATY_RI_N3 = 0.58
-
-SEVERITY_MAP = {
-    "Low":     0.33,
-    "Medium":  0.67,
-    "High":    1.00,
-    "Unknown": 0.33
-}
-
-THRESH_HIGH   = 0.70
-THRESH_MEDIUM = 0.40
+from common import (W1, W2, W3, PAIRWISE, SAATY_RI_N3, SEVERITY_MAP, compute_ahp_cr,
+                    assign_label, ZONES_TRAFFIC_CSV, ZONES_SCORED_CSV, TABLE5_CSV)
 
 # ── Step 1: AHP Consistency Ratio ─────────────────────────────────────────────
-def compute_ahp_cr(matrix):
-    n = matrix.shape[0]
-    col_sums = matrix.sum(axis=0)
-    norm = matrix / col_sums
-    weights = norm.mean(axis=1)
-    wsv = matrix @ weights
-    lambda_max = np.mean(wsv / weights)
-    CI = (lambda_max - n) / (n - 1)
-    CR = CI / SAATY_RI_N3
-    return weights, lambda_max, CI, CR
-
 weights_computed, lambda_max, CI, CR = compute_ahp_cr(PAIRWISE)
 
 print("=" * 60)
-print("FUZZY AHP — CONSISTENCY VALIDATION")
+print("AHP — CONSISTENCY VALIDATION")
 print("=" * 60)
 print(f"λ_max  = {lambda_max:.6f}")
 print(f"CI     = {CI:.6f}")
@@ -75,7 +47,7 @@ print(f"\nComputed weights:      {weights_computed.round(4)}")
 print(f"Architecture weights:  [{W1}, {W2}, {W3}]")
 
 # ── Step 2: Load zones and score ──────────────────────────────────────────────
-df = pd.read_csv("phase5B_zones_with_traffic.csv")
+df = pd.read_csv(ZONES_TRAFFIC_CSV)
 print(f"\nLoaded {len(df)} zones")
 
 df["C1_severity"]   = df["avg_severity"].map(SEVERITY_MAP).fillna(0.33)
@@ -87,11 +59,6 @@ df["priority_score"] = (
     df["C2_traffic"]    * W2 +
     df["C3_confidence"] * W3
 )
-
-def assign_label(s):
-    if s >= THRESH_HIGH:   return "High"
-    if s >= THRESH_MEDIUM: return "Medium"
-    return "Low"
 
 df["priority_label"] = df["priority_score"].apply(assign_label)
 
@@ -154,11 +121,11 @@ else:
     print(f"❌ Failed: {failed}")
 
 # ── Save ──────────────────────────────────────────────────────────────────────
-df.to_csv("phase5A_zones_scored.csv", index=False)
-table5.to_csv("table5_sensitivity_analysis.csv", index=False)
+df.to_csv(ZONES_SCORED_CSV, index=False)
+table5.to_csv(TABLE5_CSV, index=False)
 
-print(f"\n✅ Saved: phase5A_zones_scored.csv")
-print(f"✅ Saved: table5_sensitivity_analysis.csv")
+print(f"\n✅ Saved: {ZONES_SCORED_CSV.name}")
+print(f"✅ Saved: {TABLE5_CSV.name}")
 print(f"\n── RECORD THESE IN currenttask.md ──")
 print(f"CR = {CR:.4f}")
 print(f"Min Spearman ρ = {min_rho:.4f}")

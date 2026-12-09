@@ -6,6 +6,8 @@ numpy==2.2.4
 scipy==1.15.3
 plotly==6.6.0
 h3==4.4.2
+requests
+matplotlib  # pandas Styler.background_gradient on the Priority List page
 # Live Demo page (edge AI models)
 torch==2.11.0
 torchvision==0.26.0
