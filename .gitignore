@@ -1,0 +1,14 @@
+# Overpass API response cache (regenerable)
+cache/
+
+# Duplicate copies / archives of model weights (canonical copies are best.pt and resnet50_severity.pth at repo root)
+*.tar.gz
+models/
+resnet_best/
+
+# Misc
+streamlit
+__pycache__/
+*.pyc
+.venv/
+venv/
